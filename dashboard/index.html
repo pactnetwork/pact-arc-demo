@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pact Network — Arc Testnet (live)</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --fg: #e8ecf1;
+    --muted: #8a93a6;
+    --accent: #2775ca;        /* USDC blue */
+    --good: #4ade80;
+    --bad:  #f87171;
+    --warn: #fbbf24;
+    --card: #131722;
+    --border: #1e2434;
+    --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, system-ui, sans-serif; }
+  body { padding: 32px; max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .sub a { color: var(--accent); text-decoration: none; }
+  .sub a:hover { text-decoration: underline; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .card .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .card .value { font-family: var(--mono); font-size: 20px; font-weight: 500; }
+  .card .value.usdc::after { content: " USDC"; color: var(--muted); font-size: 13px; font-weight: 400; margin-left: 4px; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .section h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; font-weight: 500; }
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; }
+  td a { color: var(--accent); text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-family: var(--mono); }
+  .pill.ok    { background: rgba(74, 222, 128, 0.12); color: var(--good); }
+  .pill.bad   { background: rgba(248, 113, 113, 0.12); color: var(--bad); }
+  .pill.warn  { background: rgba(251, 191, 36, 0.12); color: var(--warn); }
+  .control { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .control input { background: var(--card); border: 1px solid var(--border); color: var(--fg); border-radius: 6px; padding: 8px 12px; font-family: var(--mono); font-size: 13px; min-width: 320px; }
+  .control button { background: var(--accent); border: 0; color: white; border-radius: 6px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+  .control button:hover { filter: brightness(1.1); }
+  .small { color: var(--muted); font-size: 11px; font-family: var(--mono); }
+  .footer { color: var(--muted); font-size: 11px; margin-top: 32px; }
+</style>
+</head>
+<body>
+  <h1>Pact Network — Arc Testnet</h1>
+  <div class="sub">
+    Live read-only view of the deployed protocol on Arc Testnet (chain 5042002).
+    Contracts:
+    <a id="link-registry" target="_blank" rel="noopener">Registry</a> ·
+    <a id="link-pool" target="_blank" rel="noopener">Pool</a> ·
+    <a id="link-settler" target="_blank" rel="noopener">Settler</a>
+  </div>
+
+  <div class="control">
+    <label class="small">Slug:</label>
+    <input id="slug" type="text" value="arc-grant-demo" />
+    <button id="refresh">Refresh</button>
+    <span id="status" class="small">idle</span>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="label">Pool balance</div><div class="value usdc" id="m-balance">—</div></div>
+    <div class="card"><div class="label">Total deposits</div><div class="value usdc" id="m-deposits">—</div></div>
+    <div class="card"><div class="label">Total premiums</div><div class="value usdc" id="m-premiums">—</div></div>
+    <div class="card"><div class="label">Total refunds</div><div class="value usdc" id="m-refunds">—</div></div>
+  </div>
+
+  <div class="section">
+    <h2>Endpoint config</h2>
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td>Registered</td><td id="e-registered">—</td></tr>
+      <tr><td>Paused</td><td id="e-paused">—</td></tr>
+      <tr><td>SLA latency</td><td id="e-sla">—</td></tr>
+      <tr><td>Total calls</td><td id="e-calls">—</td></tr>
+      <tr><td>Total breaches</td><td id="e-breaches">—</td></tr>
+      <tr><td>Exposure cap / hour</td><td id="e-cap">—</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Recent settlements</h2>
+    <table>
+      <thead><tr>
+        <th>Block</th><th>Status</th><th>Breach</th>
+        <th>Latency</th><th>Premium</th><th>Refund</th>
+        <th>Call</th><th>Tx</th>
+      </tr></thead>
+      <tbody id="events"><tr><td colspan="8" class="small">loading…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    Polling every 8 seconds. RPC: <span id="rpc-url" class="small">…</span>.
+    Source: <span class="small">pact-arc-demo/dashboard/</span>.
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
